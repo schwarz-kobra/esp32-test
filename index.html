@@ -1,0 +1,105 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32 NAT · Long-Term Research</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#080d16;--panel:#101a29;--panel2:#0c1421;--line:#223149;--text:#e8eef8;--muted:#91a1b8;--green:#42d392;--blue:#55a7ff;--amber:#f4bd60;--red:#ff737d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% -10%,#142b46 0,transparent 35%),var(--bg);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+.layout{display:grid;grid-template-columns:245px 1fr;min-height:100vh}.sidebar{background:#0b1320;border-right:1px solid var(--line);padding:25px 17px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:12px;align-items:center;padding:0 9px 28px}.logo{width:39px;height:39px;border-radius:12px;background:linear-gradient(135deg,#1d9b78,#2462a6);display:grid;place-items:center;font-weight:800;font-size:18px}.brand strong{display:block;letter-spacing:.7px}.brand small{color:var(--muted);font-size:10px;letter-spacing:1.6px}
+.nav-label{color:#667891;font-size:10px;font-weight:700;letter-spacing:1.5px;padding:12px 10px 8px}.nav a{display:flex;gap:12px;align-items:center;color:#aab8ca;text-decoration:none;padding:11px 12px;border-radius:9px;margin:3px 0}.nav a.active,.nav a:hover{background:#17263a;color:white}.nav a.active{box-shadow:inset 3px 0 var(--green)}.side-note{position:absolute;bottom:20px;left:20px;right:20px;background:#111e2e;border:1px solid var(--line);border-radius:11px;padding:13px;color:var(--muted);font-size:11px}.side-note b{color:var(--green)}
+main{padding:27px clamp(18px,3vw,42px);max-width:1600px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:26px}.eyebrow{color:var(--green);font-size:10px;letter-spacing:2px;font-weight:800}.top h1{font-size:25px;margin:4px 0 0}.top-right{display:flex;gap:10px;align-items:center}.pill{border:1px solid var(--line);border-radius:30px;padding:7px 12px;color:var(--muted);font-size:11px}.demo{background:#332916;color:var(--amber);border-color:#6a512b}.online{color:var(--green)}.sub{color:var(--muted);margin:5px 0 22px;font-size:12px}
+.notice{background:#191d21;border:1px solid #66512d;color:#e8c98d;padding:11px 14px;border-radius:10px;margin-bottom:18px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:linear-gradient(145deg,#121e2e,#0e1725);border:1px solid var(--line);border-radius:13px;padding:17px;min-width:0}.metric-label{color:var(--muted);font-size:11px}.metric{font-size:27px;font-weight:700;letter-spacing:-.7px;margin:9px 0 2px}.metric small{font-size:12px;color:var(--muted);font-weight:500}.delta{font-size:10px;color:var(--green)}.icon{float:right;color:var(--blue);font-size:19px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 0 12px}.section-head h2{font-size:15px;margin:0}.section-head span{font-size:11px;color:var(--muted)}
+.charts{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.chartbox{height:270px;position:relative;margin-top:12px}.chartbox canvas{width:100%!important;height:100%!important}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:11px}th{text-align:left;color:#8092aa;font-weight:600;padding:11px 10px;border-bottom:1px solid var(--line)}td{padding:11px 10px;border-bottom:1px solid #1b293b;color:#c5d0df}.status{border-radius:20px;padding:3px 8px;font-size:10px;background:#123328;color:var(--green)}.status.warn{background:#392d18;color:var(--amber)}.status.info{background:#172b43;color:var(--blue)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap}.toolbar input,.toolbar select{background:#0b1421;color:var(--text);border:1px solid var(--line);padding:9px 10px;border-radius:8px;font:inherit;font-size:11px}
+.footer{color:#64758c;font-size:10px;text-align:center;padding:30px 0 10px}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.sidebar{height:auto;position:relative;padding:13px}.brand{padding:0 5px 10px}.nav{display:flex;overflow:auto}.nav-label,.side-note{display:none}.nav a{white-space:nowrap;padding:8px 10px;font-size:11px}.top{align-items:flex-start;flex-direction:column}.top h1{font-size:21px}.top-right{flex-wrap:wrap}.grid{gap:9px}.card{padding:13px}.metric{font-size:22px}main{padding:18px 13px}.chartbox{height:230px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">N</div><div><strong>NETLAB SYSTEMS</strong><small>DEVICE RESEARCH UNIT</small></div></div>
+ <div class="nav-label">WORKSPACE</div>
+ <nav class="nav">
+  <a class="active" href="#overview">▦ Overview</a><a href="#statistics">⌁ Statistics</a><a href="#network">◎ Network</a><a href="#logs">≡ Event Logs</a><a href="#system">⚙ System Info</a>
+ </nav>
+ <div class="side-note"><b>● DEMO ENVIRONMENT</b><br>Historical sample dataset<br>Build 1.4.2 · Local dashboard</div>
+</aside>
+<main>
+ <header class="top"><div><div class="eyebrow">NETWORK RESEARCH / ESP32 SERIES</div><h1>ESP32 NAT · Long-Term Research</h1><div class="sub">Monitoring overview and historical sample data · 01 Oct – 29 Nov 2026</div></div><div class="top-right"><span class="pill demo">SIMULATED DATA</span><span class="pill online">● Interface ready</span></div></header>
+ <div class="notice">DEMO-HISTORIE: Alle angezeigten historischen Messwerte und Ereignisse sind Beispieldaten und keine tatsächlich aufgezeichneten Messungen.</div>
+ <section id="overview">
+  <div class="grid">
+   <div class="card"><span class="icon">◉</span><div class="metric-label">NETWORK STATE</div><div class="metric" style="color:var(--green)">ONLINE</div><div class="delta">Demo-Status · verbunden</div></div>
+   <div class="card"><span class="icon">♨</span><div class="metric-label">CHIP TEMPERATURE</div><div class="metric">42.6 <small>°C</small></div><div class="delta">Simulierter aktueller Wert</div></div>
+   <div class="card"><span class="icon">⌁</span><div class="metric-label">WLAN SIGNAL</div><div class="metric">−48 <small>dBm</small></div><div class="delta">Simulierter Signalwert</div></div>
+   <div class="card"><span class="icon">◷</span><div class="metric-label">SESSION UPTIME</div><div class="metric">128 <small>h 43 m</small></div><div class="delta">Beispiel-Laufzeit</div></div>
+   <div class="card"><div class="metric-label">CLIENTS</div><div class="metric">03</div><div class="delta">Beispielgeräte</div></div>
+   <div class="card"><div class="metric-label">DATA RECEIVED</div><div class="metric">2.84 <small>GB</small></div><div class="delta">Simulierter Gesamtwert</div></div>
+   <div class="card"><div class="metric-label">DATA SENT</div><div class="metric">684 <small>MB</small></div><div class="delta">Simulierter Gesamtwert</div></div>
+   <div class="card"><div class="metric-label">SAMPLE PERIOD</div><div class="metric">60 <small>days</small></div><div class="delta">01.10.2026 – 29.11.2026</div></div>
+  </div>
+ </section>
+ <section id="statistics">
+  <div class="section-head"><h2>Historical performance</h2><span>60-day simulated timeline</span></div>
+  <div class="charts">
+   <div class="card"><div class="metric-label">TEMPERATURE HISTORY <span style="float:right">°C</span></div><div class="chartbox"><canvas id="tempChart"></canvas></div></div>
+   <div class="card"><div class="metric-label">WIRELESS SIGNAL HISTORY <span style="float:right">dBm</span></div><div class="chartbox"><canvas id="wifiChart"></canvas></div></div>
+  </div>
+  <div class="section-head"><h2>Daily sample records</h2><span id="recordCount">60 records</span></div>
+  <div class="card table-wrap"><table><thead><tr><th>DATE</th><th>TEMP.</th><th>WLAN RSSI</th><th>UPTIME</th><th>RX DATA</th><th>TX DATA</th><th>STATE</th></tr></thead><tbody id="dailyRows"></tbody></table></div>
+ </section>
+ <section id="network">
+  <div class="section-head"><h2>Network information</h2><span>Example configuration</span></div>
+  <div class="grid">
+   <div class="card"><div class="metric-label">NETWORK MODE</div><div class="metric" style="font-size:19px">NAT Router</div><div class="delta">Example configuration</div></div>
+   <div class="card"><div class="metric-label">WIRELESS BAND</div><div class="metric" style="font-size:19px">2.4 GHz</div><div class="delta">Example configuration</div></div>
+   <div class="card"><div class="metric-label">DHCP SERVICE</div><div class="metric" style="font-size:19px">Enabled</div><div class="delta">Demo state</div></div>
+   <div class="card"><div class="metric-label">FIRMWARE CHANNEL</div><div class="metric" style="font-size:19px">Stable</div><div class="delta">Example metadata</div></div>
+  </div>
+ </section>
+ <section id="system">
+  <div class="section-head"><h2>System information</h2><span>Illustrative device profile</span></div>
+  <div class="card table-wrap"><table><tbody>
+   <tr><th>DEVICE FAMILY</th><td>ESP32 series</td><th>FIRMWARE</th><td>Demo build 1.4.2</td></tr>
+   <tr><th>CPU LOAD</th><td>24% (example)</td><th>HEAP FREE</th><td>146 KB (example)</td></tr>
+   <tr><th>FLASH</th><td>4 MB (example profile)</td><th>LAST SAMPLE</th><td>29.11.2026 · 18:00</td></tr>
+  </tbody></table></div>
+ </section>
+ <section id="logs">
+  <div class="section-head"><h2>System event log</h2><span id="logCount">120 sample events</span></div>
+  <div class="card">
+   <div class="toolbar" style="margin-bottom:12px"><input id="searchLog" placeholder="Search events..."><select id="filterLog"><option value="all">All event types</option><option value="Network">Network</option><option value="Wireless">Wireless</option><option value="System">System</option><option value="Telemetry">Telemetry</option></select></div>
+   <div class="table-wrap"><table><thead><tr><th>TIMESTAMP</th><th>TYPE</th><th>EVENT</th><th>DETAIL</th><th>STATUS</th></tr></thead><tbody id="logRows"></tbody></table></div>
+  </div>
+ </section>
+ <div class="footer">NETLAB SYSTEMS · ESP32 RESEARCH DASHBOARD · DEMONSTRATION DATA ONLY</div>
+</main>
+</div>
+<script>
+const days=Array.from({length:60},(_,i)=>{const d=new Date(2026,9,1+i);return d.toLocaleDateString('de-AT',{day:'2-digit',month:'2-digit'})});
+const daily=days.map((date,i)=>({date,temp:+(39+Math.sin(i*.48)*3.1+(i%7)*.23).toFixed(1),rssi:-+(45+Math.round(7+Math.sin(i*.34)*5)).toFixed(0),uptime:`${36+i*2}h ${String((i*17)%60).padStart(2,'0')}m`,rx:(28+i*.73).toFixed(1),tx:(7+i*.19).toFixed(1),state:i%17===0?'CHECK':'NORMAL'}));
+document.getElementById('dailyRows').innerHTML=daily.slice().reverse().map(x=>`<tr><td>${x.date}.2026</td><td>${x.temp} °C</td><td>${x.rssi} dBm</td><td>${x.uptime}</td><td>${x.rx} MB</td><td>${x.tx} MB</td><td><span class="status ${x.state==='CHECK'?'warn':''}">${x.state}</span></td></tr>`).join('');
+const labels=daily.map(x=>x.date);
+const common={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#8293aa',maxTicksLimit:8},grid:{color:'#1d2b3d'}},y:{ticks:{color:'#8293aa'},grid:{color:'#1d2b3d'}}}};
+new Chart(document.getElementById('tempChart'),{type:'line',data:{labels,datasets:[{data:daily.map(x=>x.temp),borderColor:'#42d392',backgroundColor:'rgba(66,211,146,.10)',fill:true,tension:.35,pointRadius:0,borderWidth:2}]},options:common});
+new Chart(document.getElementById('wifiChart'),{type:'line',data:{labels,datasets:[{data:daily.map(x=>x.rssi),borderColor:'#55a7ff',backgroundColor:'rgba(85,167,255,.10)',fill:true,tension:.35,pointRadius:0,borderWidth:2}]},options:common});
+const types=['Network','Wireless','System','Telemetry'];
+const events=[['Gateway check','Example gateway check completed'],['Signal sample','Wireless signal sample recorded in demo'],['Memory check','Illustrative memory status check'],['Temperature sample','Simulated temperature value generated'],['Client table refresh','Example client list refreshed'],['Uptime counter','Illustrative uptime counter updated']];
+const logs=Array.from({length:120},(_,i)=>{const d=new Date(2026,9,1+Math.floor(i/2),8+(i%2)*8,(i*13)%60);const e=events[(i*5+Math.floor(i/3))%events.length];return{date:d.toLocaleString('de-AT'),type:types[i%4],event:e[0],detail:e[1],status:i%19===0?'REVIEW':'OK'};}).reverse();
+function renderLogs(){const q=document.getElementById('searchLog').value.toLowerCase(),f=document.getElementById('filterLog').value;const filtered=logs.filter(x=>(f==='all'||x.type===f)&&Object.values(x).join(' ').toLowerCase().includes(q));document.getElementById('logRows').innerHTML=filtered.map(x=>`<tr><td>${x.date}</td><td>${x.type}</td><td>${x.event}</td><td>${x.detail}</td><td><span class="status ${x.status==='REVIEW'?'warn':''}">${x.status}</span></td></tr>`).join('');document.getElementById('logCount').textContent=`${filtered.length} / ${logs.length} sample events`;}
+document.getElementById('searchLog').addEventListener('input',renderLogs);document.getElementById('filterLog').addEventListener('change',renderLogs);renderLogs();
+</script>
+</body></html>'''
+path = Path("/mnt/data/index.html")
+path.write_text(html, encoding="utf-8")
+print(path, path.stat().st_size)
